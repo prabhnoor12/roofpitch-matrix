@@ -1,0 +1,9 @@
+{
+  "name": "roofpitch-matrix",
+  "version": "1.0.0",
+  "description": "Roof Area, Pitch Slope Multiplier, Shingle Bundle, Metal Panel & Ice-Shield Material Matrix (241 Static Pages)",
+  "scripts": {
+    "build": "node src/generate-data.js && node src/build.js"
+  },
+  "license": "MIT"
+}

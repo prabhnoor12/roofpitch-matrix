@@ -1,0 +1,15 @@
+{
+  "name": "RoofPitchMatrix — Roof Area, Pitch & Shingle Bundle Calculator",
+  "short_name": "RoofPitch",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#181313",
+  "theme_color": "#b91c1c",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
