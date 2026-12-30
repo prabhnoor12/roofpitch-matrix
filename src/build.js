@@ -356,6 +356,26 @@ for (const p of pitches) {
 for (const m of metalRoofs) {
   const url = `/metal-roof/${m.slug}/`;
   const related = metalRoofs.filter((x) => x.footprintSqFt === m.footprintSqFt && x.slug !== m.slug);
+  const slopeGuidance =
+    m.rise <= 3
+      ? `<li><strong>Low-Slope Leak Warning (${m.pitchLabel} / ${m.deg}°):</strong> At ${m.pitchLabel} pitch, rainwater and melting snow drain slowly across seams. ${m.metalKey === 'standing-seam' ? 'Mechanically seamed 16" Standing Seam with butyl sealant tape and 100% high-temp self-adhering ice-and-water underlayment is strongly recommended—avoid snap-lock clips below 3/12.' : 'Exposed-fastener 36" R-panel screws are prone to capillary wicking below 3/12 pitch; seal every side lap with butyl tape and upgrade to full high-temp synthetic underlayment or switch to Standing Seam.'}</li>`
+      : m.rise >= 7
+      ? `<li><strong>Steep-Pitch Labor &amp; Snow-Guard Advisory (${m.pitchLabel} / ${m.deg}°):</strong> A ${m.pitchLabel} metal roof is non-walkable—smooth painted steel becomes dangerously slick with morning dew. Expect a +20% to +35% contractor steep-charge for staging/harnesses, and install continuous <strong>snow guards / retention rails</strong> above doorways, walkways, and plumbing vents to stop 500 lb ice sheets from avalanching off the eaves.</li>`
+      : `<li><strong>Optimal Walkable Drainage Zone (${m.pitchLabel} / ${m.deg}°):</strong> At ${m.pitchLabel} (${m.mult}× slope factor), water sheds cleanly without requiring steep-roof scaffolding, keeping DIY and pro installation labor at baseline rates while delivering strong attic ventilation airflow.</li>`;
+  const profileGuidance =
+    m.metalKey === 'standing-seam'
+      ? `<li><strong>Concealed-Clip Expansion Advantage (45–60 Year Lifespan):</strong> Every panel floats on hidden clips underneath 1.5"–1.75" vertical seams, allowing thermal expansion/contraction across a ${m.footprintSqFt.toLocaleString()} sq ft footprint without ever drilling ~${m.screws.toLocaleString()} exposed holes through the weather barrier.</li>`
+      : `<li><strong>Exposed-Fastener Neoprene Washer Maintenance (10–15 Year Cycle):</strong> A 36" Ag/R-panel roof saves roughly 40%–55% upfront (~$${m.diyCost.toLocaleString()} DIY), but uses ~${m.screws.toLocaleString()} exposed EPDM washer screws. Never overdrive screws (crushing the washer) and plan on inspecting/replacing backed-out screws around year 12–15.</li>`;
+  const metalFaqs = [
+    {
+      q: `How many linear feet of ${m.metalKey === 'standing-seam' ? '16" standing seam' : '36" R-panel'} metal do I need for a ${m.footprintSqFt.toLocaleString()} sq ft ${m.pitchLabel} roof?`,
+      a: `Applying the ${m.mult}× geometric slope multiplier for ${m.pitchLabel} pitch plus 10% trim/cut waste gives ${m.slopeSqFt.toLocaleString()} sq ft (${m.squares} roofing squares), requiring approximately ${m.linearFtPanels.toLocaleString()} linear feet of ${m.metalKey === 'standing-seam' ? '16-inch standing seam panels' : '36-inch exposed-fastener R-panels'} and ~${m.screws.toLocaleString()} clips/fasteners.`
+    },
+    {
+      q: `What underlayment should go beneath a ${m.metalLabel} roof at ${m.pitchLabel} pitch?`,
+      a: `Always install high-temperature (240°F–250°F rated) synthetic underlayment or high-temp self-adhering ice-and-water membrane—never standard #15/#30 asphalt felt paper, which can bake, wrinkle, and glue itself to dark steel panels in summer heat.`
+    }
+  ];
 
   const mainHtml = `
     <section id="hero-panel" class="hero-card">
@@ -376,10 +396,24 @@ for (const m of metalRoofs) {
     ${renderCalculator({ fp: m.footprintSqFt, rise: m.rise, deg: m.deg, mult: m.mult, wastePct: 10, mat: m.metalKey === 'standing-seam' ? 'standing' : 'agmetal', squares: m.squares, bundles: Math.ceil(m.squares * 3), grossSqFt: m.slopeSqFt })}
 
     <section class="card deferred-section">
+      <h2 style="margin-top:0">Engineering &amp; Install Specs for ${m.footprintSqFt.toLocaleString()} Sq Ft ${m.pitchLabel} ${escapeHtml(m.metalLabel)}</h2>
+      <ul style="display:grid;gap:0.5rem;padding-left:1.15rem;">
+        ${slopeGuidance}
+        ${profileGuidance}
+        <li><strong>Steel Gauge &amp; Paint Finish Spec:</strong> Specify <strong>24-gauge or 26-gauge Grade 50 steel</strong> with a PVDF/Kynar 500 resin finish for residential homes (avoids oil-canning ripples and chalky fading within 10 years compared to thin 29-gauge SMP barn tin).</li>
+      </ul>
+    </section>
+
+    <section class="card deferred-section">
       <h2 style="margin-top:0">Other Metal Roof Specs for ${m.footprintSqFt.toLocaleString()} Sq Ft</h2>
       <div class="link-grid">
         ${related.map((x) => `<a class="link-chip" href="/metal-roof/${x.slug}/">${escapeHtml(x.shortLabel)}<small>${x.linearFtPanels.toLocaleString()} LF • ~$${x.diyCost.toLocaleString()} DIY</small></a>`).join('')}
       </div>
+    </section>
+
+    <section class="card deferred-section">
+      <h2 style="margin-top:0">Frequently Asked Questions</h2>
+      ${metalFaqs.map((f) => `<div class="faq-item"><h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></div>`).join('')}
     </section>`;
 
   writePage(`metal-roof/${m.slug}/index.html`, renderLayout({
@@ -390,6 +424,7 @@ for (const m of metalRoofs) {
     jsonLdGraph: [
       { '@type': 'WebApplication', name: m.title, url: `${SITE_URL}${url}`, applicationCategory: 'UtilitiesApplication' },
       buildDatasetSchema(m.title, `Metal roofing panel linear feet, fastener count, and installed cost estimate for ${m.shortLabel}`, url),
+      { '@type': 'FAQPage', mainEntity: metalFaqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
       { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` }, { '@type': 'ListItem', position: 2, name: m.shortLabel, item: `${SITE_URL}${url}` }] }
     ],
     mainHtml,
